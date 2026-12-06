@@ -10,7 +10,8 @@ public enum CheckType {
     NOSLOW("NoSlow", "Отсутствие замедления при использовании предмета", 6.0),
     AIR_PLACE("AirPlace", "Попытка поставить блок без опорной грани", 4.0),
     BAD_PACKETS("BadPackets", "Невозможные углы ротации или частота действий", 2.0),
-    SCAFFOLD("Scaffold", "Аномальная установка блоков под себя на скорости", 6.0);
+    SCAFFOLD("Scaffold", "Аномальная установка блоков под себя на скорости", 6.0),
+    XRAY("XRay", "Раскопки к ловушкам-рудам, которые игрок не мог видеть", 12.0);
 
     private final String displayName;
     private final String description;

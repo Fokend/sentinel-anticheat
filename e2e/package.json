@@ -1,0 +1,10 @@
+{
+  "name": "sentinel-e2e",
+  "private": true,
+  "description": "End-to-end test of SentinelAC X-Ray honeypot with mineflayer bots on a real Paper server",
+  "scripts": { "e2e": "node e2e.js" },
+  "dependencies": {
+    "mineflayer": "4.39.0",
+    "mineflayer-pathfinder": "2.4.5"
+  }
+}

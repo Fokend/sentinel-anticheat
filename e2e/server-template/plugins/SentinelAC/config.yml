@@ -1,0 +1,15 @@
+honeypot:
+  enabled: true
+  debug: true
+  max-active-traps: 6
+  plant-interval-ticks: 40
+  min-radius: 8.0
+  max-radius: 24.0
+  min-spacing: 6.0
+  exposed-ratio: 0.5
+  lifetime-ticks: 3600
+  max-track-distance: 40.0
+  max-y: 40
+  window: 20
+  min-triggers: 3
+  min-hit-ratio: 0.25
