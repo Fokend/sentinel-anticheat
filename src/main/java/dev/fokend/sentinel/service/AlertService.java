@@ -23,12 +23,15 @@ public final class AlertService {
     }
 
     public void flag(Player suspect, CheckType checkType, double vlWeight, String debugInfo, boolean setback) {
+        if (!suspect.isOnline()) {
+            return;
+        }
         PlayerData data = dataManager.getData(suspect);
         double totalVl = data.addViolation(checkType, vlWeight);
 
         if (setback) {
             Location safe = data.getLastSafeGroundLocation();
-            if (safe != null && safe.getWorld().equals(suspect.getWorld())) {
+            if (safe != null && safe.isWorldLoaded() && suspect.getWorld().equals(safe.getWorld())) {
                 suspect.teleport(safe);
             }
         }
