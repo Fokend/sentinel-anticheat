@@ -1,18 +1,69 @@
+**Русский** | [English](docs/README.en.md) | [Қазақша](docs/README.kk.md) | [Español](docs/README.es.md)
+
 # SentinelAC
 
-Paper anti-cheat plugin source and build files.
+![Paper 1.21.4](https://img.shields.io/badge/Paper-1.21.4-blue)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-## Requirements
+Лёгкий серверный античит для **Paper 1.21.4** (Java 21) без сторонних пакетных зависимостей. Проверяет бой, движение и установку блоков с учётом пинга и тиковых grace-счётчиков.
 
-- Paper 1.21.4
-- Java 21
+---
 
-## Install
+## Проверки
 
-Download [`sentinel-anticheat-1.0.0.jar`](release/sentinel-anticheat-1.0.0.jar), copy it into the server's `plugins/` directory, and restart the server.
+| Категория | Проверка | Порог VL | Что отслеживает |
+|---|---|---|---|
+| **Бой** | `Reach` | 6.0 | Превышение допустимой дистанции удара |
+| **Бой** | `HitBoxes` | 5.0 | Удар мимо серверного хитбокса цели |
+| **Бой** | `AutoSwap` | 4.0 | Макрос или чит мгновенной смены оружия при ударе |
+| **Бой** | `Killaura/Multi` | 3.0 | Атака нескольких целей в один серверный тик |
+| **Движение** | `Fly` | 8.0 | Невалидная гравитация или зависание в воздухе |
+| **Движение** | `Speed` | 8.0 | Превышение лимита горизонтальной скорости |
+| **Движение** | `NoSlow` | 6.0 | Отсутствие замедления при использовании предмета |
+| **Мир / пакеты** | `AirPlace` | 4.0 | Попытка поставить блок без опорной грани |
+| **Мир / пакеты** | `BadPackets` | 2.0 | Невозможные углы поворота или частота действий |
+| **Мир / пакеты** | `Scaffold` | 6.0 | Аномальная установка блоков под себя на скорости |
 
-## Build
+> Счётчики grace-периода движения привязаны к серверным тикам и уменьшаются не более одного раза за тик, даже если `PlayerMoveEvent` вызывается несколько раз в одном тике.
 
-Run `./gradlew build` on Linux/macOS or `gradlew.bat build` on Windows. The output JAR is created in `build/libs/`.
+---
 
-The movement grace counters are tick-based and are decremented at most once per server tick, even if `PlayerMoveEvent` fires multiple times in that tick.
+## Требования и установка
+
+- **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
+- **Java:** 21
+- **Готовая сборка:** [`release/sentinel-anticheat-1.0.1.jar`](release/sentinel-anticheat-1.0.1.jar)
+
+1. Скачайте `.jar` из `release/` и скопируйте его в папку `plugins/`.
+2. Перезапустите сервер.
+
+---
+
+## Команды и права
+
+| Команда | Права | Описание |
+|---|---|---|
+| `/sentinel alerts` | `sentinel.alerts` | Включить или выключить уведомления о срабатываниях |
+| `/sentinel profile <ник>` | `sentinel.alerts` | Показать пинг и накопленные нарушения (VL) игрока |
+
+**Права:**
+- `sentinel.alerts` (по умолчанию: `op`) — получение алертов и доступ к `/sentinel`.
+- `sentinel.bypass` (по умолчанию: `op`) — игнорирование проверок античита.
+
+---
+
+## Сборка из исходников
+
+```bash
+./gradlew build
+```
+
+На Windows используйте `gradlew.bat build`. Готовый `.jar` создаётся в `build/libs/`.
+
+---
+
+## Лицензия и автор
+
+Распространяется под лицензией [MIT](LICENSE).  
+Автор: **Fokend**.
