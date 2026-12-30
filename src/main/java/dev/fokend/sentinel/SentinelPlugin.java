@@ -15,9 +15,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 public final class SentinelPlugin extends JavaPlugin {
 
-    public static final String CREDIT = "SENTINEL AC | AUTHOR: FOKEND";
-    public static final String LICENSE_NOTICE = "© 2026 Fokend. Все права защищены. Распространение без разрешения автора или под другим именем карается судебным иском.";
-
     private PlayerDataManager dataManager;
     private BukkitTask decayTask;
 
@@ -44,8 +41,7 @@ public final class SentinelPlugin extends JavaPlugin {
             }
         }, 200L, 200L);
 
-        getLogger().info(CREDIT + " " + getPluginMeta().getVersion());
-        getLogger().info(LICENSE_NOTICE);
+        getLogger().info("Sentinel AntiCheat успешно запущен.");
     }
 
     @Override

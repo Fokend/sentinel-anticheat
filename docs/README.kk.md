@@ -33,7 +33,7 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Дайын жинақ:** [`release/sentinel-anticheat-1.2.2.jar`](../release/sentinel-anticheat-1.2.2.jar)
+- **Дайын жинақ:** [`release/sentinel-anticheat-1.2.3.jar`](../release/sentinel-anticheat-1.2.3.jar)
 
 1. `release/` қалтасынан `.jar` файлын `plugins/` қалтасына көшіріңіз.
 2. Серверді қайта іске қосыңыз.

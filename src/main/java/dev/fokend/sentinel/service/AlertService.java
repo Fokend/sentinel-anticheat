@@ -1,6 +1,5 @@
 package dev.fokend.sentinel.service;
 
-import dev.fokend.sentinel.SentinelPlugin;
 import dev.fokend.sentinel.data.CheckType;
 import dev.fokend.sentinel.data.PlayerData;
 import dev.fokend.sentinel.data.PlayerDataManager;
@@ -42,7 +41,7 @@ public final class AlertService {
         }
 
         Component alertMessage = Component.text()
-                .append(Component.text("[" + SentinelPlugin.CREDIT + "] ", NamedTextColor.RED, TextDecoration.BOLD))
+                .append(Component.text("[Sentinel] ", NamedTextColor.RED, TextDecoration.BOLD))
                 .append(Component.text(suspect.getName(), NamedTextColor.WHITE))
                 .append(Component.text(" провалил ", NamedTextColor.GRAY))
                 .append(Component.text(checkType.getDisplayName(), NamedTextColor.GOLD))
@@ -56,9 +55,6 @@ public final class AlertService {
                         .append(Component.text(suspect.getPing() + " мс", NamedTextColor.GREEN))
                         .append(Component.newline())
                         .append(Component.text("Нажмите для телепортации", NamedTextColor.AQUA))
-                        .append(Component.newline())
-                        .append(Component.newline())
-                        .append(Component.text(SentinelPlugin.LICENSE_NOTICE, NamedTextColor.DARK_GRAY))
                         .build()))
                 .clickEvent(ClickEvent.runCommand("/tp " + suspect.getName()))
                 .build();
@@ -74,7 +70,7 @@ public final class AlertService {
         if (totalVl >= checkType.getPunishThreshold() && plugin.getConfig().getBoolean("kick", true)) {
             data.decayViolations(0.0);
             suspect.kick(Component.text()
-                    .append(Component.text(SentinelPlugin.CREDIT + "\n\n", NamedTextColor.RED, TextDecoration.BOLD))
+                    .append(Component.text("Sentinel AntiCheat\n\n", NamedTextColor.RED, TextDecoration.BOLD))
                     .append(Component.text("Обнаружена подозрительная активность: ", NamedTextColor.GRAY))
                     .append(Component.text(checkType.getDisplayName(), NamedTextColor.GOLD))
                     .build());
