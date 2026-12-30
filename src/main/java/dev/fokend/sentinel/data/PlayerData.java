@@ -18,6 +18,7 @@ public final class PlayerData {
     private int lastSwitchTick = -1;
     private int switchesInCurrentTick = 0;
     private int slotBeforeSwitches = -1;
+    private final SwapPattern swapPattern = new SwapPattern();
     private int lastAttackTick = -1;
     private int lastMultiTick = -1;
     private UUID lastTargetUuid = null;
@@ -131,6 +132,14 @@ public final class PlayerData {
             speedFactorTicks = 15;
         }
         return speedFactor;
+    }
+
+    public int getLastSwitchTick() {
+        return lastSwitchTick;
+    }
+
+    public SwapPattern getSwapPattern() {
+        return swapPattern;
     }
 
     public int getSwitchesInCurrentTick() {

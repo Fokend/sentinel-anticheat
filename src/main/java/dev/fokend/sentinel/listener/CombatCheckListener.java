@@ -69,6 +69,17 @@ public final class CombatCheckListener implements Listener {
         int currentTick = Bukkit.getCurrentTick();
         data.recordSlotSwitch(event.getPreviousSlot(), currentTick);
 
+        int macroDelay = data.getSwapPattern().onSwitch(currentTick, event.getNewSlot());
+        if (macroDelay > 0) {
+            alertService.flag(
+                    player,
+                    CheckType.AUTO_ATTRIBUTE_SWAP,
+                    2.5,
+                    "Constant swap back (delay=" + macroDelay + " ticks)",
+                    false
+            );
+        }
+
         // Макрос: сменил слот, ударил и вернул ТОТ ЖЕ слот за один тик. Просто быстрая прокрутка перед ударом
         // законна, а один такой тик бывает и от лага, поэтому ждём повторений.
         if (data.getLastAttackTick() == currentTick
@@ -107,6 +118,8 @@ public final class CombatCheckListener implements Listener {
             alertService.flag(attacker, CheckType.BAD_PACKETS, 2.0, "pitch=" + pitch, false);
             return;
         }
+
+        data.getSwapPattern().onAttack(currentTick, data.getLastSwitchTick(), data.getSlotBeforeSwitches());
 
         // Копьё (1.21.11) пробивает несколько целей сразу и бьёт дальше меча
         if (attacker.getInventory().getItemInMainHand().getType().name().endsWith("_SPEAR")) {
