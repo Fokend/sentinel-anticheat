@@ -33,7 +33,7 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Готовая сборка:** [`release/sentinel-anticheat-1.2.0.jar`](release/sentinel-anticheat-1.2.0.jar)
+- **Готовая сборка:** [`release/sentinel-anticheat-1.2.1.jar`](release/sentinel-anticheat-1.2.1.jar)
 
 1. Скачайте `.jar` из `release/` и скопируйте его в папку `plugins/`.
 2. Перезапустите сервер.
@@ -77,4 +77,6 @@
 ## Лицензия и автор
 
 Распространяется под лицензией [MIT](LICENSE).  
-Автор: **Fokend**.
+Автор: **Fokend**. Копировать и менять код можно, но строку об авторстве из `LICENSE` нужно сохранить.
+
+История версий: [CHANGELOG.md](CHANGELOG.md).
