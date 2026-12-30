@@ -4,7 +4,7 @@
 
 ![Paper 1.21.4](https://img.shields.io/badge/Paper-1.21.4-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 Лёгкий серверный античит для **Paper 1.21.4** (Java 21) без сторонних пакетных зависимостей. Проверяет бой, движение и установку блоков с учётом пинга и тиковых grace-счётчиков.
 
@@ -33,7 +33,7 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Готовая сборка:** [`release/sentinel-anticheat-1.2.1.jar`](release/sentinel-anticheat-1.2.1.jar)
+- **Готовая сборка:** [`release/sentinel-anticheat-1.2.2.jar`](release/sentinel-anticheat-1.2.2.jar)
 
 1. Скачайте `.jar` из `release/` и скопируйте его в папку `plugins/`.
 2. Перезапустите сервер.
@@ -76,7 +76,7 @@
 
 ## Лицензия и автор
 
-Распространяется под лицензией [MIT](LICENSE).  
-Автор: **Fokend**. Копировать и менять код можно, но строку об авторстве из `LICENSE` нужно сохранить.
+© 2026 **Fokend**. [Все права защищены](LICENSE).  
+Использовать, копировать, изменять и распространять плагин можно только с письменного разрешения автора.
 
 История версий: [CHANGELOG.md](CHANGELOG.md).

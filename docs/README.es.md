@@ -4,7 +4,7 @@
 
 ![Paper 1.21.4](https://img.shields.io/badge/Paper-1.21.4-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 Anticheat ligero del lado del servidor para **Paper 1.21.4** (Java 21) sin dependencias externas. Detecta exploits de combate, movimiento y colocación de bloques con contadores de gracia basados en ticks.
 
@@ -33,7 +33,7 @@ Anticheat ligero del lado del servidor para **Paper 1.21.4** (Java 21) sin depen
 
 - **Plataforma:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Versión compilada:** [`release/sentinel-anticheat-1.2.1.jar`](../release/sentinel-anticheat-1.2.1.jar)
+- **Versión compilada:** [`release/sentinel-anticheat-1.2.2.jar`](../release/sentinel-anticheat-1.2.2.jar)
 
 1. Copia el archivo `.jar` desde `release/` a la carpeta `plugins/`.
 2. Reinicia el servidor.
@@ -65,5 +65,5 @@ En Windows ejecuta `gradlew.bat build`. El `.jar` compilado se crea en `build/li
 
 ## Licencia y autor
 
-Distribuido bajo la licencia [MIT](../LICENSE).  
+© 2026 Fokend. [Todos los derechos reservados](../LICENSE). El uso, la copia, la modificación y la distribución requieren permiso escrito del autor.  
 Autor: **Fokend**.

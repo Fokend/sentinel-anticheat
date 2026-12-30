@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "dev.fokend"
-version = "1.2.1"
+version = "1.2.2"
 
 repositories {
     mavenCentral()
@@ -22,3 +22,7 @@ tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
 
+
+tasks.jar {
+    from("LICENSE")
+}

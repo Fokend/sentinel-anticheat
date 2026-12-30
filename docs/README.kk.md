@@ -4,7 +4,7 @@
 
 ![Paper 1.21.4](https://img.shields.io/badge/Paper-1.21.4-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 **Paper 1.21.4** (Java 21) үшін қосымша тәуелділіксіз жасалған жеңіл серверлік античит. Шайқас, қозғалыс және блок қою бұзушылықтарын тикке негізделген grace-есептегіштермен тексереді.
 
@@ -33,7 +33,7 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Дайын жинақ:** [`release/sentinel-anticheat-1.2.1.jar`](../release/sentinel-anticheat-1.2.1.jar)
+- **Дайын жинақ:** [`release/sentinel-anticheat-1.2.2.jar`](../release/sentinel-anticheat-1.2.2.jar)
 
 1. `release/` қалтасынан `.jar` файлын `plugins/` қалтасына көшіріңіз.
 2. Серверді қайта іске қосыңыз.
@@ -65,5 +65,5 @@ Windows жүйесінде `gradlew.bat build` іске қосыңыз. Дайы
 
 ## Лицензия және автор
 
-[MIT лицензиясы](../LICENSE) бойынша таратылады.  
+© 2026 Fokend. [Барлық құқықтар қорғалған](../LICENSE). Плагинді пайдалану, көшіру, өзгерту және тарату үшін автордың жазбаша рұқсаты қажет.  
 Автор: **Fokend**.

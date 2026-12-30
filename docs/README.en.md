@@ -4,7 +4,7 @@
 
 ![Paper 1.21.4](https://img.shields.io/badge/Paper-1.21.4-blue)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red)
 
 A lightweight, dependency-free server-side anti-cheat plugin for **Paper 1.21.4** (Java 21) covering combat, movement, and block-placement exploits with tick-accurate grace handling.
 
@@ -33,7 +33,7 @@ A lightweight, dependency-free server-side anti-cheat plugin for **Paper 1.21.4*
 
 - **Platform:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Release JAR:** [`release/sentinel-anticheat-1.2.1.jar`](../release/sentinel-anticheat-1.2.1.jar)
+- **Release JAR:** [`release/sentinel-anticheat-1.2.2.jar`](../release/sentinel-anticheat-1.2.2.jar)
 
 1. Copy the JAR from `release/` into your server's `plugins/` folder.
 2. Restart the server.
@@ -65,5 +65,5 @@ On Windows, run `gradlew.bat build`. The output JAR is created in `build/libs/`.
 
 ## License & Author
 
-Licensed under the [MIT License](../LICENSE).  
+© 2026 Fokend. [All Rights Reserved](../LICENSE). Use, copying, modification and distribution require written permission from the author.  
 Author: **Fokend**.

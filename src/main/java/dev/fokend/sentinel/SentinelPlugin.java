@@ -16,7 +16,7 @@ import org.bukkit.scheduler.BukkitTask;
 public final class SentinelPlugin extends JavaPlugin {
 
     public static final String CREDIT = "SENTINEL AC | AUTHOR: FOKEND";
-    public static final String LICENSE_NOTICE = "Автор: Fokend. Удалять авторство запрещено лицензией MIT.";
+    public static final String LICENSE_NOTICE = "© 2026 Fokend. Все права защищены. Распространение без разрешения автора или под другим именем карается судебным иском.";
 
     private PlayerDataManager dataManager;
     private BukkitTask decayTask;
