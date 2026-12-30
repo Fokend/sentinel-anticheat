@@ -37,6 +37,7 @@ public final class PlayerData {
     private int useItemTicks = 0;
     private int movesInClientTick = 0;
     private boolean sendsClientTicks = false;
+    private int clientTick = 0;
     private Location lastSafeGroundLocation = null;
 
     // Состояния для Scaffold
@@ -234,6 +235,16 @@ public final class PlayerData {
         movesInClientTick++;
     }
 
+    /** Присылает ли клиент концы своих тиков (1.21.2 и новее). */
+    public boolean sendsClientTicks() {
+        return sendsClientTicks;
+    }
+
+    /** Тик клиента, а для старых клиентов тик сервера. Пачка пакетов после лага не слипается в один тик. */
+    public int actionTick(int serverTick) {
+        return sendsClientTicks ? clientTick : serverTick;
+    }
+
     public void forgetClientTick() {
         movesInClientTick = 0;
     }
@@ -242,6 +253,7 @@ public final class PlayerData {
     public int finishClientTick() {
         int moves = sendsClientTicks ? movesInClientTick : 0;
         sendsClientTicks = true;
+        clientTick++;
         movesInClientTick = 0;
         return moves;
     }

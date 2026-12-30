@@ -33,7 +33,7 @@ Anticheat ligero del lado del servidor para **Paper 1.21.4** (Java 21) sin depen
 
 - **Plataforma:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Versión compilada:** [`release/sentinel-anticheat-1.3.0.jar`](../release/sentinel-anticheat-1.3.0.jar)
+- **Versión compilada:** [`release/sentinel-anticheat-1.3.1.jar`](../release/sentinel-anticheat-1.3.1.jar)
 
 1. Copia el archivo `.jar` desde `release/` a la carpeta `plugins/`.
 2. Reinicia el servidor.

@@ -33,6 +33,10 @@ import java.util.Locale;
 
 public final class CombatCheckListener implements Listener {
 
+    /** Одинаковых свапов подряд: у ровных рук 30 бывает крайне редко, 60 практически никогда. */
+    private static final int SWAP_STREAK_ALERT = 30;
+    private static final int SWAP_STREAK_PUNISH = 60;
+
     /** Сколько последних тиков помним хитбоксы игроков. */
     private static final int HISTORY_TICKS = 20;
 
@@ -66,18 +70,23 @@ public final class CombatCheckListener implements Listener {
             return;
         }
         PlayerData data = dataManager.getData(player);
-        int currentTick = Bukkit.getCurrentTick();
+        int currentTick = data.actionTick(Bukkit.getCurrentTick());
         data.recordSlotSwitch(event.getPreviousSlot(), currentTick);
 
-        int macroDelay = data.getSwapPattern().onSwitch(currentTick, event.getNewSlot());
-        if (macroDelay > 0) {
+        // По тикам сервера пинг смазывает задержку, поэтому старые клиенты тут не проверяем
+        int streak = data.sendsClientTicks() ? data.getSwapPattern().onSwitch(currentTick, event.getNewSlot()) : 0;
+        if (streak == SWAP_STREAK_ALERT || streak >= SWAP_STREAK_PUNISH) {
+            boolean punish = streak >= SWAP_STREAK_PUNISH;
             alertService.flag(
                     player,
                     CheckType.AUTO_ATTRIBUTE_SWAP,
-                    2.5,
-                    "Constant swap back (delay=" + macroDelay + " ticks)",
+                    punish ? CheckType.AUTO_ATTRIBUTE_SWAP.getPunishThreshold() : 0.5,
+                    "Constant swap back (" + streak + " in a row, delay=" + data.getSwapPattern().getLastDelay() + " ticks)",
                     false
             );
+            if (punish) {
+                data.getSwapPattern().reset();
+            }
         }
 
         // Макрос: сменил слот, ударил и вернул ТОТ ЖЕ слот за один тик. Просто быстрая прокрутка перед ударом
@@ -109,7 +118,7 @@ public final class CombatCheckListener implements Listener {
 
         Entity target = event.getAttacked();
         PlayerData data = dataManager.getData(attacker);
-        int currentTick = Bukkit.getCurrentTick();
+        int currentTick = data.actionTick(Bukkit.getCurrentTick());
 
         // 1. Проверка BadPackets (невозможный Pitch при ударе)
         float pitch = attacker.getLocation().getPitch();
