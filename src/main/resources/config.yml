@@ -3,5 +3,5 @@
 kick: true
 
 # Проверки, которые нужно выключить. Например: [ SPEED, HITBOX ]
-# Доступны: REACH, HITBOX, AUTO_ATTRIBUTE_SWAP, MULTI_AURA, FLY, SPEED, NOSLOW, AIR_PLACE, BAD_PACKETS, SCAFFOLD
+# Доступны: REACH, HITBOX, AUTO_ATTRIBUTE_SWAP, MULTI_AURA, FLY, SPEED, NOSLOW, FAKE_LAG, AIR_PLACE, BAD_PACKETS, SCAFFOLD
 disabled-checks: []

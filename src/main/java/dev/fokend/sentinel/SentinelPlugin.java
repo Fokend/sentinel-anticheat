@@ -4,6 +4,7 @@ import dev.fokend.sentinel.command.SentinelCommand;
 import dev.fokend.sentinel.data.PlayerData;
 import dev.fokend.sentinel.data.PlayerDataManager;
 import dev.fokend.sentinel.listener.CombatCheckListener;
+import dev.fokend.sentinel.listener.FakeLagCheckListener;
 import dev.fokend.sentinel.listener.MovementCheckListener;
 import dev.fokend.sentinel.listener.WorldCheckListener;
 import dev.fokend.sentinel.service.AlertService;
@@ -27,6 +28,7 @@ public final class SentinelPlugin extends JavaPlugin {
         PluginManager pm = Bukkit.getPluginManager();
         pm.registerEvents(new CombatCheckListener(this, this.dataManager, alertService), this);
         pm.registerEvents(new MovementCheckListener(this.dataManager, alertService), this);
+        pm.registerEvents(new FakeLagCheckListener(this.dataManager, alertService), this);
         pm.registerEvents(new WorldCheckListener(this.dataManager, alertService), this);
 
         // Регистрация Brigadier-команды /sentinel через современный Paper Lifecycle API

@@ -35,6 +35,8 @@ public final class PlayerData {
     private int speedFactorTicks = 0;
     private int lastGraceTick = Integer.MIN_VALUE;
     private int useItemTicks = 0;
+    private int movesInClientTick = 0;
+    private boolean sendsClientTicks = false;
     private Location lastSafeGroundLocation = null;
 
     // Состояния для Scaffold
@@ -226,6 +228,22 @@ public final class PlayerData {
 
     public void setSlimeGraceTicks(int slimeGraceTicks) {
         this.slimeGraceTicks = slimeGraceTicks;
+    }
+
+    public void countMoveInClientTick() {
+        movesInClientTick++;
+    }
+
+    public void forgetClientTick() {
+        movesInClientTick = 0;
+    }
+
+    /** @return сколько движений пришло с прошлого конца тика клиента */
+    public int finishClientTick() {
+        int moves = sendsClientTicks ? movesInClientTick : 0;
+        sendsClientTicks = true;
+        movesInClientTick = 0;
+        return moves;
     }
 
     public int getUseItemTicks() {

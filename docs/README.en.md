@@ -33,7 +33,7 @@ A lightweight, dependency-free server-side anti-cheat plugin for **Paper 1.21.4*
 
 - **Platform:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Release JAR:** [`release/sentinel-anticheat-1.2.3.jar`](../release/sentinel-anticheat-1.2.3.jar)
+- **Release JAR:** [`release/sentinel-anticheat-1.3.0.jar`](../release/sentinel-anticheat-1.3.0.jar)
 
 1. Copy the JAR from `release/` into your server's `plugins/` folder.
 2. Restart the server.
