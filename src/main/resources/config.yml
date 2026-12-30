@@ -1,0 +1,7 @@
+# Кикать игрока, когда нарушений накопилось до порога.
+# false: только уведомления операторам, удобно для проверки на своём сервере.
+kick: true
+
+# Проверки, которые нужно выключить. Например: [ SPEED, HITBOX ]
+# Доступны: REACH, HITBOX, AUTO_ATTRIBUTE_SWAP, MULTI_AURA, FLY, SPEED, NOSLOW, AIR_PLACE, BAD_PACKETS, SCAFFOLD
+disabled-checks: []

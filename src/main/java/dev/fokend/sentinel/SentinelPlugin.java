@@ -20,11 +20,12 @@ public final class SentinelPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         this.dataManager = new PlayerDataManager();
-        AlertService alertService = new AlertService(this.dataManager);
+        AlertService alertService = new AlertService(this, this.dataManager);
 
         PluginManager pm = Bukkit.getPluginManager();
-        pm.registerEvents(new CombatCheckListener(this.dataManager, alertService), this);
+        pm.registerEvents(new CombatCheckListener(this, this.dataManager, alertService), this);
         pm.registerEvents(new MovementCheckListener(this.dataManager, alertService), this);
         pm.registerEvents(new WorldCheckListener(this.dataManager, alertService), this);
 
@@ -33,12 +34,12 @@ public final class SentinelPlugin extends JavaPlugin {
             commands.registrar().register("sentinel", "Управление античитом Sentinel", new SentinelCommand(this.dataManager));
         });
 
-        // Задача плавного снижения накопленных VL каждые 30 секунд (600 тиков), чтобы случайный лаг не привел к кику спустя час игры
+        // Задача плавного снижения накопленных VL каждые 10 секунд: редкие случайные срабатывания не должны складываться в кик
         this.decayTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (PlayerData data : this.dataManager.getAllData()) {
-                data.decayViolations(0.85);
+                data.decayViolations(0.7);
             }
-        }, 600L, 600L);
+        }, 200L, 200L);
 
         getLogger().info("Sentinel AntiCheat успешно запущен.");
     }

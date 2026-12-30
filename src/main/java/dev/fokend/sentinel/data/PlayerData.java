@@ -15,10 +15,11 @@ public final class PlayerData {
     private boolean alertsEnabled = true;
 
     // Состояния для AutoAttributeSwap и Killaura
-    private long lastSlotSwitchMillis = 0L;
-    private int lastSwitchTick = 0;
+    private int lastSwitchTick = -1;
     private int switchesInCurrentTick = 0;
-    private int lastAttackTick = 0;
+    private int slotBeforeSwitches = -1;
+    private int lastAttackTick = -1;
+    private int lastMultiTick = -1;
     private UUID lastTargetUuid = null;
 
     // Состояния для Movement (Fly / Speed / NoSlow)
@@ -28,6 +29,9 @@ public final class PlayerData {
     private int teleportGraceTicks = 0;
     private int iceGraceTicks = 0;
     private int slimeGraceTicks = 0;
+    private double lastDeltaXZ = 0.0;
+    private double speedFactor = 1.0;
+    private int speedFactorTicks = 0;
     private int lastGraceTick = Integer.MIN_VALUE;
     private int useItemTicks = 0;
     private Location lastSafeGroundLocation = null;
@@ -88,22 +92,45 @@ public final class PlayerData {
         this.alertsEnabled = alertsEnabled;
     }
 
-    public long getLastSlotSwitchMillis() {
-        return lastSlotSwitchMillis;
-    }
-
-    public void recordSlotSwitch(long nowMillis, int currentTick) {
-        this.lastSlotSwitchMillis = nowMillis;
+    public void recordSlotSwitch(int previousSlot, int currentTick) {
         if (this.lastSwitchTick == currentTick) {
             this.switchesInCurrentTick++;
         } else {
             this.lastSwitchTick = currentTick;
             this.switchesInCurrentTick = 1;
+            this.slotBeforeSwitches = previousSlot;
         }
     }
 
-    public int getLastSwitchTick() {
-        return lastSwitchTick;
+    /** Слот, который был в руке до первой смены в текущем тике. */
+    public int getSlotBeforeSwitches() {
+        return slotBeforeSwitches;
+    }
+
+    /** true только один раз за тик, чтобы пачка пакетов после лага считалась одним нарушением. */
+    public boolean markMultiTick(int currentTick) {
+        if (lastMultiTick == currentTick) {
+            return false;
+        }
+        lastMultiTick = currentTick;
+        return true;
+    }
+
+    public double getLastDeltaXZ() {
+        return lastDeltaXZ;
+    }
+
+    public void setLastDeltaXZ(double lastDeltaXZ) {
+        this.lastDeltaXZ = lastDeltaXZ;
+    }
+
+    /** Множитель скорости падает не сразу: клиент узнаёт о конце эффекта позже сервера и ещё летит по инерции. */
+    public double updateSpeedFactor(double current) {
+        if (current >= speedFactor || speedFactorTicks <= 0) {
+            speedFactor = current;
+            speedFactorTicks = 15;
+        }
+        return speedFactor;
     }
 
     public int getSwitchesInCurrentTick() {
@@ -151,7 +178,7 @@ public final class PlayerData {
     }
 
     public void setVelocityGraceTicks(int velocityGraceTicks) {
-        this.velocityGraceTicks = velocityGraceTicks;
+        this.velocityGraceTicks = Math.max(this.velocityGraceTicks, velocityGraceTicks);
     }
 
     public void tickGraceCounters(int currentTick) {
@@ -165,6 +192,7 @@ public final class PlayerData {
         if (teleportGraceTicks > 0) teleportGraceTicks--;
         if (iceGraceTicks > 0) iceGraceTicks--;
         if (slimeGraceTicks > 0) slimeGraceTicks--;
+        if (speedFactorTicks > 0) speedFactorTicks--;
     }
 
     public int getTeleportGraceTicks() {

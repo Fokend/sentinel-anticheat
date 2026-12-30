@@ -4,7 +4,8 @@ import dev.fokend.sentinel.data.CheckType;
 import dev.fokend.sentinel.data.PlayerData;
 import dev.fokend.sentinel.data.PlayerDataManager;
 import dev.fokend.sentinel.service.AlertService;
-import org.bukkit.GameMode;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -58,7 +59,9 @@ public final class WorldCheckListener implements Listener {
         }
 
         // 2. Проверка дистанции установки блока (Block Reach / Nuker)
-        double maxDist = player.getGameMode() == GameMode.CREATIVE ? 6.2 : 5.25;
+        // Дальность берём из атрибута: её могут менять предметы и плагины. 0.9 от центра блока до угла, остальное на лаг
+        AttributeInstance range = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+        double maxDist = (range != null ? range.getValue() : 4.5) + 0.9 + 0.5;
         double dist = player.getEyeLocation().distance(placed.getLocation().add(0.5, 0.5, 0.5));
         if (dist > maxDist) {
             event.setCancelled(true);

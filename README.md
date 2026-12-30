@@ -33,10 +33,21 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Готовая сборка:** [`release/sentinel-anticheat-1.0.1.jar`](release/sentinel-anticheat-1.0.1.jar)
+- **Готовая сборка:** [`release/sentinel-anticheat-1.1.0.jar`](release/sentinel-anticheat-1.1.0.jar)
 
 1. Скачайте `.jar` из `release/` и скопируйте его в папку `plugins/`.
 2. Перезапустите сервер.
+
+---
+
+## Настройки
+
+Файл `plugins/SentinelAC/config.yml`, изменения применяются после перезапуска.
+
+| Параметр | По умолчанию | Описание |
+|---|---|---|
+| `kick` | `true` | Кикать при достижении порога. `false`: только уведомления |
+| `disabled-checks` | `[]` | Список выключенных проверок, например `[ SPEED, HITBOX ]` |
 
 ---
 

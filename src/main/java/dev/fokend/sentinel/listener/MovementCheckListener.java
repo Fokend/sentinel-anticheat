@@ -6,6 +6,16 @@ import dev.fokend.sentinel.data.PlayerDataManager;
 import dev.fokend.sentinel.service.AlertService;
 import org.bukkit.GameMode;
 import org.bukkit.Bukkit;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.player.PlayerRiptideEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import io.papermc.paper.event.entity.EntityKnockbackEvent;
+import org.bukkit.entity.Shulker;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Boat;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -45,6 +55,29 @@ public final class MovementCheckListener implements Listener {
         data.resetAirTicks();
     }
 
+    /** Взрывы и заряд ветра толкают клиента отдельным пакетом, без PlayerVelocityEvent и без урона. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKnockback(EntityKnockbackEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            dataManager.getData(player).setVelocityGraceTicks(40);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onRiptide(PlayerRiptideEvent event) {
+        dataManager.getData(event.getPlayer()).setVelocityGraceTicks(60);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoin(PlayerJoinEvent event) {
+        dataManager.getData(event.getPlayer()).setTeleportGraceTicks(60);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent event) {
+        dataManager.getData(event.getPlayer()).setTeleportGraceTicks(40);
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
@@ -53,7 +86,13 @@ public final class MovementCheckListener implements Listener {
         }
 
         GameMode gm = player.getGameMode();
-        if (gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR || player.getAllowFlight() || player.isGliding() || player.isInsideVehicle()) {
+        if (gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR || player.getAllowFlight() || player.isGliding() || player.isInsideVehicle()
+                || player.isRiptiding()) {
+            // После полёта, элитр и транспорта игрок ещё какое-то время летит по инерции
+            PlayerData flying = dataManager.getData(player);
+            flying.tickGraceCounters(Bukkit.getCurrentTick());
+            flying.setVelocityGraceTicks(40);
+            flying.resetAirTicks();
             return;
         }
 
@@ -103,12 +142,15 @@ public final class MovementCheckListener implements Listener {
         checkNoSlow(player, data, env, deltaXZ);
 
         data.setLastDeltaY(deltaY);
+        data.setLastDeltaXZ(deltaXZ);
     }
 
     private void checkFly(Player player, PlayerData data, EnvironmentState env, double deltaY) {
         if (env.inLiquid || env.onClimbable || env.inWeb || player.hasPotionEffect(PotionEffectType.LEVITATION)
                 || player.hasPotionEffect(PotionEffectType.SLOW_FALLING) || data.getVelocityGraceTicks() > 0
                 || data.getSlimeGraceTicks() > 0) {
+            // Счётчик воздуха начинаем заново, иначе выпрыгнувший из воды сразу считается летящим
+            data.resetAirTicks();
             data.decayBuffer(CheckType.FLY, 0.5);
             return;
         }
@@ -119,6 +161,10 @@ public final class MovementCheckListener implements Listener {
 
         // Сценарий А: Игрок продолжает набирать высоту или висеть на месте (deltaY >= 0) слишком долго в воздухе
         if (airTicks > maxAscendingTicks && deltaY >= -0.015) {
+            if (isStandingOnEntity(player)) {
+                data.resetAirTicks();
+                return;
+            }
             double buffer = data.incrementBuffer(CheckType.FLY, 1.0);
             if (buffer >= 2.0) {
                 alertService.flag(
@@ -158,16 +204,12 @@ public final class MovementCheckListener implements Listener {
         // Базовый лимит с учетом прыжка с разбега
         double maxSpeed = env.serverOnGround ? 0.38 : 0.43;
 
-        // Учет кастомного walkSpeed (напр. от плагинов)
-        float walkSpeed = player.getWalkSpeed();
-        if (walkSpeed > 0.2f) {
-            maxSpeed *= (walkSpeed / 0.2f);
-        }
+        // Атрибут скорости уже включает зелья, Soul Speed, walkSpeed, предметы и бонусы других плагинов
+        maxSpeed *= data.updateSpeedFactor(speedFactor(player));
 
-        // Зелье скорости (+20% за каждый уровень)
-        int speedAmp = getPotionAmplifier(player, PotionEffectType.SPEED);
-        if (speedAmp > 0) {
-            maxSpeed += speedAmp * 0.085;
+        // Грация дельфина разгоняет в воде сильнее бега
+        if (env.inLiquid && player.hasPotionEffect(PotionEffectType.DOLPHINS_GRACE)) {
+            maxSpeed += 0.7;
         }
 
         // Лед, блоки под головой (HeadHitter) и полублоки/ступеньки
@@ -179,9 +221,6 @@ public final class MovementCheckListener implements Listener {
         }
         if (env.nearStairsOrSlabs) {
             maxSpeed += 0.16;
-        }
-        if (env.onSoulSpeedBlock && player.getInventory().getBoots() != null) {
-            maxSpeed += 0.14;
         }
 
         if (deltaXZ > maxSpeed) {
@@ -201,12 +240,11 @@ public final class MovementCheckListener implements Listener {
     }
 
     private void checkNoSlow(Player player, PlayerData data, EnvironmentState env, double deltaXZ) {
-        if (player.isHandRaised() && data.getVelocityGraceTicks() == 0 && data.getIceGraceTicks() == 0) {
+        if (player.isHandRaised() && !isSpear(player.getActiveItem()) && data.getVelocityGraceTicks() == 0 && data.getIceGraceTicks() == 0) {
             data.incrementUseItemTicks();
             // После 6 тиков использования предмета (еда, лук, щит) скорость обязана упасть
             if (data.getUseItemTicks() > 6 && env.serverOnGround) {
-                int speedAmp = getPotionAmplifier(player, PotionEffectType.SPEED);
-                double maxAllowedNoSlow = 0.16 + (speedAmp * 0.03);
+                double maxAllowedNoSlow = 0.16 * data.updateSpeedFactor(speedFactor(player));
 
                 if (deltaXZ > maxAllowedNoSlow) {
                     double buffer = data.incrementBuffer(CheckType.NOSLOW, 1.0);
@@ -219,12 +257,40 @@ public final class MovementCheckListener implements Listener {
                                 true
                         );
                     }
+                } else {
+                    data.decayBuffer(CheckType.NOSLOW, 0.25);
                 }
             }
         } else {
             data.resetUseItemTicks();
             data.decayBuffer(CheckType.NOSLOW, 0.25);
         }
+    }
+
+    /** Во сколько раз игрок быстрее обычного бега. */
+    private double speedFactor(Player player) {
+        AttributeInstance attribute = player.getAttribute(Attribute.MOVEMENT_SPEED);
+        if (attribute == null) {
+            return 1.0;
+        }
+        double sprintSpeed = player.isSprinting() ? attribute.getValue() : attribute.getValue() * 1.3;
+        return Math.max(1.0, sprintSpeed / 0.13);
+    }
+
+    /** С поднятым копьём (1.21.11) можно бежать без замедления. По имени, чтобы плагин работал и на 1.21.4. */
+    private boolean isSpear(ItemStack item) {
+        return item.getType().name().endsWith("_SPEAR");
+    }
+
+    /** На лодке, шалкере и счастливом гасте можно стоять, хотя блока под ногами нет. */
+    private boolean isStandingOnEntity(Player player) {
+        for (Entity entity : player.getNearbyEntities(0.6, 0.6, 0.6)) {
+            String type = entity.getType().name();
+            if (entity instanceof Boat || entity instanceof Shulker || type.equals("HAPPY_GHAST")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int getPotionAmplifier(Player player, PotionEffectType type) {
@@ -271,14 +337,11 @@ public final class MovementCheckListener implements Listener {
                     if (name.contains("ICE")) {
                         state.hasIce = true;
                     }
-                    if (type == Material.SLIME_BLOCK || type == Material.HONEY_BLOCK || name.contains("BED")) {
+                    if (type == Material.SLIME_BLOCK || type == Material.HONEY_BLOCK || name.endsWith("_BED")) {
                         state.hasSlime = true;
                     }
                     if (name.contains("STAIRS") || name.contains("SLAB") || name.contains("STEP") || name.contains("FENCE") || name.contains("WALL")) {
                         state.nearStairsOrSlabs = true;
-                    }
-                    if (type == Material.SOUL_SAND || type == Material.SOUL_SOIL) {
-                        state.onSoulSpeedBlock = true;
                     }
 
                     if (!block.isPassable()) {
@@ -304,7 +367,6 @@ public final class MovementCheckListener implements Listener {
         boolean hasSlime = false;
         boolean nearStairsOrSlabs = false;
         boolean blockAboveHead = false;
-        boolean onSoulSpeedBlock = false;
     }
 }
 

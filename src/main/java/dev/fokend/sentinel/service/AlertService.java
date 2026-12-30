@@ -11,25 +11,29 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 import java.util.Locale;
 
 public final class AlertService {
 
+    private final Plugin plugin;
     private final PlayerDataManager dataManager;
 
-    public AlertService(PlayerDataManager dataManager) {
+    public AlertService(Plugin plugin, PlayerDataManager dataManager) {
+        this.plugin = plugin;
         this.dataManager = dataManager;
     }
 
     public void flag(Player suspect, CheckType checkType, double vlWeight, String debugInfo, boolean setback) {
-        if (!suspect.isOnline()) {
+        if (!suspect.isOnline() || plugin.getConfig().getStringList("disabled-checks").contains(checkType.name())) {
             return;
         }
         PlayerData data = dataManager.getData(suspect);
         double totalVl = data.addViolation(checkType, vlWeight);
 
-        if (setback) {
+        // Первое срабатывание только считаем, иначе одна ошибка сразу дёргает игрока назад
+        if (setback && totalVl > vlWeight) {
             Location safe = data.getLastSafeGroundLocation();
             if (safe != null && safe.isWorldLoaded() && suspect.getWorld().equals(safe.getWorld())) {
                 suspect.teleport(safe);
@@ -63,7 +67,7 @@ public final class AlertService {
 
         Bukkit.getConsoleSender().sendMessage(alertMessage);
 
-        if (totalVl >= checkType.getPunishThreshold()) {
+        if (totalVl >= checkType.getPunishThreshold() && plugin.getConfig().getBoolean("kick", true)) {
             data.decayViolations(0.0);
             suspect.kick(Component.text()
                     .append(Component.text("Sentinel AntiCheat\n\n", NamedTextColor.RED, TextDecoration.BOLD))
