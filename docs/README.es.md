@@ -33,9 +33,9 @@ Anticheat ligero del lado del servidor para **Paper 1.21.4** (Java 21) sin depen
 
 - **Plataforma:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Versión compilada:** [`release/sentinel-anticheat-1.3.1.jar`](../release/sentinel-anticheat-1.3.1.jar)
+- **Versión compilada:** [GitHub Releases](https://github.com/Fokend/sentinel-anticheat/releases/latest)
 
-1. Copia el archivo `.jar` desde `release/` a la carpeta `plugins/`.
+1. Copia el archivo `.jar` desde [Releases](https://github.com/Fokend/sentinel-anticheat/releases/latest) a la carpeta `plugins/`.
 2. Reinicia el servidor.
 
 ---

@@ -34,9 +34,9 @@
 
 - **Платформа:** Paper `1.21.4` (`api-version: 1.21`)
 - **Java:** 21
-- **Готовая сборка:** [`release/sentinel-anticheat-1.3.1.jar`](release/sentinel-anticheat-1.3.1.jar)
+- **Готовая сборка:** [GitHub Releases](https://github.com/Fokend/sentinel-anticheat/releases/latest)
 
-1. Скачайте `.jar` из `release/` и скопируйте его в папку `plugins/`.
+1. Скачайте `.jar` из [Releases](https://github.com/Fokend/sentinel-anticheat/releases/latest) и скопируйте его в папку `plugins/`.
 2. Перезапустите сервер.
 
 ---
