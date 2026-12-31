@@ -76,17 +76,20 @@ public final class CombatCheckListener implements Listener {
         // По тикам сервера пинг смазывает задержку, поэтому старые клиенты тут не проверяем
         int streak = data.sendsClientTicks() ? data.getSwapPattern().onSwitch(currentTick, event.getNewSlot()) : 0;
         if (streak == SWAP_STREAK_ALERT || streak >= SWAP_STREAK_PUNISH) {
+            String info = "Constant swap back (" + streak + " in a row, delay=" + data.getSwapPattern().getLastDelay() + " ticks)";
             boolean punish = streak >= SWAP_STREAK_PUNISH;
+            if (punish) {
+                data.getSwapPattern().reset();
+                alertService.banForMacro(player, CheckType.AUTO_ATTRIBUTE_SWAP, info);
+            }
+            // Если бан выключен, игрока кикнет обычный порог
             alertService.flag(
                     player,
                     CheckType.AUTO_ATTRIBUTE_SWAP,
                     punish ? CheckType.AUTO_ATTRIBUTE_SWAP.getPunishThreshold() : 0.5,
-                    "Constant swap back (" + streak + " in a row, delay=" + data.getSwapPattern().getLastDelay() + " ticks)",
+                    info,
                     false
             );
-            if (punish) {
-                data.getSwapPattern().reset();
-            }
         }
 
         // Макрос: сменил слот, ударил и вернул ТОТ ЖЕ слот за один тик. Просто быстрая прокрутка перед ударом

@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
+import java.time.Duration;
 import java.util.Locale;
 
 public final class AlertService {
@@ -23,6 +24,22 @@ public final class AlertService {
     public AlertService(Plugin plugin, PlayerDataManager dataManager) {
         this.plugin = plugin;
         this.dataManager = dataManager;
+    }
+
+    /** Бан за доказанный макрос. С kick: false никого не трогает, как и обычный кик. */
+    public void banForMacro(Player suspect, CheckType checkType, String debugInfo) {
+        var config = plugin.getConfig();
+        if (!suspect.isOnline()
+                || config.getStringList("disabled-checks").contains(checkType.name())
+                || !config.getBoolean("kick", true)
+                || !config.getBoolean("swap-macro.ban", true)) {
+            return;
+        }
+        int days = config.getInt("swap-macro.ban-days", 7);
+        Duration duration = days > 0 ? Duration.ofDays(days) : null;
+        suspect.ban("Sentinel AntiCheat: макрос автосвапа. " + debugInfo, duration, "Sentinel", true);
+        plugin.getLogger().warning(suspect.getName() + " забанен " + (days > 0 ? "на " + days + " дн." : "навсегда")
+                + " за макрос автосвапа: " + debugInfo + ". Снять: /pardon " + suspect.getName());
     }
 
     public void flag(Player suspect, CheckType checkType, double vlWeight, String debugInfo, boolean setback) {
