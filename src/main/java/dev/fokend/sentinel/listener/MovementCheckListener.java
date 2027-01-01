@@ -33,8 +33,8 @@ import org.bukkit.util.BoundingBox;
 
 import java.util.Locale;
 
+// бег прыжки полёты. майнкрафт физику придумал пьяный человек
 public final class MovementCheckListener implements Listener {
-
     private final PlayerDataManager dataManager;
     private final AlertService alertService;
 
@@ -55,7 +55,7 @@ public final class MovementCheckListener implements Listener {
         data.resetAirTicks();
     }
 
-    /** Взрывы и заряд ветра толкают клиента отдельным пакетом, без PlayerVelocityEvent и без урона. */
+    // заряд ветра толкает мимо обычного события, потратил вечер
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKnockback(EntityKnockbackEvent event) {
         if (event.getEntity() instanceof Player player) {
@@ -68,6 +68,7 @@ public final class MovementCheckListener implements Listener {
         dataManager.getData(event.getPlayer()).setVelocityGraceTicks(60);
     }
 
+    // дай человеку прогрузиться
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         dataManager.getData(event.getPlayer()).setTeleportGraceTicks(60);
@@ -88,7 +89,6 @@ public final class MovementCheckListener implements Listener {
         GameMode gm = player.getGameMode();
         if (gm == GameMode.CREATIVE || gm == GameMode.SPECTATOR || player.getAllowFlight() || player.isGliding() || player.isInsideVehicle()
                 || player.isRiptiding()) {
-            // После полёта, элитр и транспорта игрок ещё какое-то время летит по инерции
             PlayerData flying = dataManager.getData(player);
             flying.tickGraceCounters(Bukkit.getCurrentTick());
             flying.setVelocityGraceTicks(40);
@@ -109,7 +109,6 @@ public final class MovementCheckListener implements Listener {
             return;
         }
 
-        // Проверяем невозможный угол камеры в движении (Scaffold / Derp / Aimbot)
         if (Math.abs(to.getPitch()) > 90.01f) {
             alertService.flag(player, CheckType.BAD_PACKETS, 2.0, "movePitch=" + to.getPitch(), true);
             return;
@@ -124,7 +123,6 @@ public final class MovementCheckListener implements Listener {
         double deltaZ = to.getZ() - from.getZ();
         double deltaXZ = Math.hypot(deltaX, deltaZ);
 
-        // Сохраняем последнюю твердую точку на земле для Setback
         if (env.serverOnGround && !env.inLiquid) {
             data.resetAirTicks();
             data.setLastSafeGroundLocation(from);
@@ -132,24 +130,22 @@ public final class MovementCheckListener implements Listener {
             data.incrementAirTicks();
         }
 
-        // 1. Проверка FLY
         checkFly(player, data, env, deltaY);
 
-        // 2. Проверка SPEED
         checkSpeed(player, data, env, deltaXZ);
 
-        // 3. Проверка NOSLOW (бег с натянутым луком / щитом / едой)
         checkNoSlow(player, data, env, deltaXZ);
 
         data.setLastDeltaY(deltaY);
         data.setLastDeltaXZ(deltaXZ);
     }
 
+    // летаешь? а чего это ты летаешь
+    // после воды счётчик СБРАСЫВАТЬ, а то выпрыгнул из речки и уже читер
     private void checkFly(Player player, PlayerData data, EnvironmentState env, double deltaY) {
         if (env.inLiquid || env.onClimbable || env.inWeb || player.hasPotionEffect(PotionEffectType.LEVITATION)
                 || player.hasPotionEffect(PotionEffectType.SLOW_FALLING) || data.getVelocityGraceTicks() > 0
                 || data.getSlimeGraceTicks() > 0) {
-            // Счётчик воздуха начинаем заново, иначе выпрыгнувший из воды сразу считается летящим
             data.resetAirTicks();
             data.decayBuffer(CheckType.FLY, 0.5);
             return;
@@ -159,7 +155,6 @@ public final class MovementCheckListener implements Listener {
         int jumpBoostAmp = getPotionAmplifier(player, PotionEffectType.JUMP_BOOST);
         int maxAscendingTicks = 12 + (jumpBoostAmp * 4);
 
-        // Сценарий А: Игрок продолжает набирать высоту или висеть на месте (deltaY >= 0) слишком долго в воздухе
         if (airTicks > maxAscendingTicks && deltaY >= -0.015) {
             if (isStandingOnEntity(player)) {
                 data.resetAirTicks();
@@ -178,7 +173,6 @@ public final class MovementCheckListener implements Listener {
             return;
         }
 
-        // Сценарий Б: Проверка физики гравитации после пика прыжка (AirJump / Glide)
         if (airTicks > 6 && deltaY > data.getLastDeltaY() + 0.08 && !env.nearStairsOrSlabs) {
             double buffer = data.incrementBuffer(CheckType.FLY, 1.25);
             if (buffer >= 2.0) {
@@ -196,23 +190,20 @@ public final class MovementCheckListener implements Listener {
         data.decayBuffer(CheckType.FLY, 0.25);
     }
 
+    // берём атрибут скорости, в нём уже и зелья и предметы. руками складывать не надо, я складывал
     private void checkSpeed(Player player, PlayerData data, EnvironmentState env, double deltaXZ) {
         if (data.getVelocityGraceTicks() > 0) {
             return;
         }
 
-        // Базовый лимит с учетом прыжка с разбега
         double maxSpeed = env.serverOnGround ? 0.38 : 0.43;
 
-        // Атрибут скорости уже включает зелья, Soul Speed, walkSpeed, предметы и бонусы других плагинов
         maxSpeed *= data.updateSpeedFactor(speedFactor(player));
 
-        // Грация дельфина разгоняет в воде сильнее бега
         if (env.inLiquid && player.hasPotionEffect(PotionEffectType.DOLPHINS_GRACE)) {
             maxSpeed += 0.7;
         }
 
-        // Лед, блоки под головой (HeadHitter) и полублоки/ступеньки
         if (data.getIceGraceTicks() > 0) {
             maxSpeed += 0.28;
         }
@@ -239,10 +230,10 @@ public final class MovementCheckListener implements Listener {
         }
     }
 
+    // жуёшь и бежишь как конь? подозрительно
     private void checkNoSlow(Player player, PlayerData data, EnvironmentState env, double deltaXZ) {
         if (player.isHandRaised() && !isSpear(player.getActiveItem()) && data.getVelocityGraceTicks() == 0 && data.getIceGraceTicks() == 0) {
             data.incrementUseItemTicks();
-            // После 6 тиков использования предмета (еда, лук, щит) скорость обязана упасть
             if (data.getUseItemTicks() > 6 && env.serverOnGround) {
                 double maxAllowedNoSlow = 0.16 * data.updateSpeedFactor(speedFactor(player));
 
@@ -267,7 +258,6 @@ public final class MovementCheckListener implements Listener {
         }
     }
 
-    /** Во сколько раз игрок быстрее обычного бега. */
     private double speedFactor(Player player) {
         AttributeInstance attribute = player.getAttribute(Attribute.MOVEMENT_SPEED);
         if (attribute == null) {
@@ -277,12 +267,12 @@ public final class MovementCheckListener implements Listener {
         return Math.max(1.0, sprintSpeed / 0.13);
     }
 
-    /** С поднятым копьём (1.21.11) можно бежать без замедления. По имени, чтобы плагин работал и на 1.21.4. */
+    // с копьём бегать можно, так моджанги решили
     private boolean isSpear(ItemStack item) {
         return item.getType().name().endsWith("_SPEAR");
     }
 
-    /** На лодке, шалкере и счастливом гасте можно стоять, хотя блока под ногами нет. */
+    // стоишь на лодке, не летаешь. да, за это кикало. да, стыдно
     private boolean isStandingOnEntity(Player player) {
         for (Entity entity : player.getNearbyEntities(0.6, 0.6, 0.6)) {
             String type = entity.getType().name();
@@ -369,4 +359,3 @@ public final class MovementCheckListener implements Listener {
         boolean blockAboveHead = false;
     }
 }
-

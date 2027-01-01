@@ -1,15 +1,8 @@
 package dev.fokend.sentinel.data;
 
-/**
- * Почерк автосвапа: сменил слот, ударил, вернул слот. У макроса задержка возврата задана в настройках,
- * поэтому она одна и та же каждый раз, без единого промаха. У человека она гуляет.
- *
- * <p>Считаем в тиках клиента, а не сервера: пинг и лаги их не размазывают. Смена слота в один тик с ударом
- * сама по себе не улика, это обычная техника (attribute swap, D-Tap). Улика только длинная серия без разброса.
- */
+// ловим макросы за то что они слишком ровные. идея моя, МОЯ, я лежал в кровати
+// смена слота в тик удара это НЕ чит, так все нормальные мейсеры делают. палит только длинная одинаковая серия
 public final class SwapPattern {
-
-    /** Возврат позже этого уже не часть свапа, а обычная смена оружия. */
     private static final int MAX_BACK_TICKS = 20;
 
     private int returnSlot = -1;
@@ -17,10 +10,9 @@ public final class SwapPattern {
     private int lastDelay = -1;
     private int streak;
 
-    /** Вызывается на удар. switchTick и slotBefore описывают последнюю смену слота перед ним. */
     public void onAttack(int tick, int switchTick, int slotBefore) {
         if (returnSlot != -1 && tick - attackTick <= MAX_BACK_TICKS) {
-            return; // ждём возврата после первого удара, повторные клики его не сбивают
+            return;
         }
         returnSlot = -1;
         if (switchTick == tick && slotBefore >= 0) {
@@ -29,11 +21,7 @@ public final class SwapPattern {
         }
     }
 
-    /**
-     * Вызывается на смену слота.
-     *
-     * @return сколько свапов подряд прошло с одной и той же задержкой, или 0, если это был не возврат
-     */
+    // возвращает сколько одинаковых подряд. у человека руки дрожат, у макроса нет
     public int onSwitch(int tick, int newSlot) {
         if (returnSlot == -1) {
             return 0;
@@ -42,7 +30,7 @@ public final class SwapPattern {
         boolean returned = newSlot == returnSlot && delay <= MAX_BACK_TICKS;
         returnSlot = -1;
         if (!returned || delay == 0) {
-            return 0; // возврат в тот же тик ловит отдельная проверка
+            return 0;
         }
         streak = delay == lastDelay ? streak + 1 : 1;
         lastDelay = delay;
