@@ -15,8 +15,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 
+// команда чтобы подглядывать за игроками официально
 public final class SentinelCommand implements BasicCommand {
-
     private final PlayerDataManager dataManager;
 
     public SentinelCommand(PlayerDataManager dataManager) {
@@ -82,4 +82,3 @@ public final class SentinelCommand implements BasicCommand {
         return List.of();
     }
 }
-

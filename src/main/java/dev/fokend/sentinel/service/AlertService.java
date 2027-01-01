@@ -15,8 +15,8 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.Locale;
 
+// стучит админам
 public final class AlertService {
-
     private final Plugin plugin;
     private final PlayerDataManager dataManager;
 
@@ -25,6 +25,7 @@ public final class AlertService {
         this.dataManager = dataManager;
     }
 
+    // первый раз только записываем, назад не дёргаем. все ошибаются
     public void flag(Player suspect, CheckType checkType, double vlWeight, String debugInfo, boolean setback) {
         if (!suspect.isOnline() || plugin.getConfig().getStringList("disabled-checks").contains(checkType.name())) {
             return;
@@ -32,7 +33,6 @@ public final class AlertService {
         PlayerData data = dataManager.getData(suspect);
         double totalVl = data.addViolation(checkType, vlWeight);
 
-        // Первое срабатывание только считаем, иначе одна ошибка сразу дёргает игрока назад
         if (setback && totalVl > vlWeight) {
             Location safe = data.getLastSafeGroundLocation();
             if (safe != null && safe.isWorldLoaded() && suspect.getWorld().equals(safe.getWorld())) {
@@ -77,4 +77,3 @@ public final class AlertService {
         }
     }
 }
-

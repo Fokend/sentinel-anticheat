@@ -31,13 +31,11 @@ import org.bukkit.util.Vector;
 
 import java.util.Locale;
 
+// драка. тут больше всего крови, моей
 public final class CombatCheckListener implements Listener {
-
-    /** Одинаковых свапов подряд: у ровных рук 30 бывает крайне редко, 60 практически никогда. */
     private static final int SWAP_STREAK_ALERT = 30;
     private static final int SWAP_STREAK_PUNISH = 60;
 
-    /** Сколько последних тиков помним хитбоксы игроков. */
     private static final int HISTORY_TICKS = 20;
 
     private final Plugin plugin;
@@ -52,6 +50,7 @@ public final class CombatCheckListener implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, this::recordHitboxes, 1L, 1L);
     }
 
+    // помним где ты стоял секунду назад. не маньяк, это для пинга
     private void recordHitboxes() {
         boxHistory.keySet().removeIf(uuid -> Bukkit.getPlayer(uuid) == null);
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -73,7 +72,6 @@ public final class CombatCheckListener implements Listener {
         int currentTick = data.actionTick(Bukkit.getCurrentTick());
         data.recordSlotSwitch(event.getPreviousSlot(), currentTick);
 
-        // По тикам сервера пинг смазывает задержку, поэтому старые клиенты тут не проверяем
         int streak = data.sendsClientTicks() ? data.getSwapPattern().onSwitch(currentTick, event.getNewSlot()) : 0;
         if (streak == SWAP_STREAK_ALERT || streak >= SWAP_STREAK_PUNISH) {
             boolean punish = streak >= SWAP_STREAK_PUNISH;
@@ -89,8 +87,6 @@ public final class CombatCheckListener implements Listener {
             }
         }
 
-        // Макрос: сменил слот, ударил и вернул ТОТ ЖЕ слот за один тик. Просто быстрая прокрутка перед ударом
-        // законна, а один такой тик бывает и от лага, поэтому ждём повторений.
         if (data.getLastAttackTick() == currentTick
                 && data.getSwitchesInCurrentTick() >= 2
                 && event.getNewSlot() == data.getSlotBeforeSwitches()
@@ -105,10 +101,7 @@ public final class CombatCheckListener implements Listener {
         }
     }
 
-    /**
-     * Событие приходит только на настоящий клик по цели. Урон способностей других плагинов
-     * (target.damage(x, player)) сюда не попадает, хотя для EntityDamageByEntityEvent выглядит как удар рукой.
-     */
+    // ТОЛЬКО настоящий клик. если слушать весь урон подряд, то кикает за скиллы легендарок, было дело
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityAttack(PrePlayerAttackEntityEvent event) {
         Player attacker = event.getPlayer();
@@ -120,7 +113,6 @@ public final class CombatCheckListener implements Listener {
         PlayerData data = dataManager.getData(attacker);
         int currentTick = data.actionTick(Bukkit.getCurrentTick());
 
-        // 1. Проверка BadPackets (невозможный Pitch при ударе)
         float pitch = attacker.getLocation().getPitch();
         if (Math.abs(pitch) > 90.01f) {
             event.setCancelled(true);
@@ -130,13 +122,10 @@ public final class CombatCheckListener implements Listener {
 
         data.getSwapPattern().onAttack(currentTick, data.getLastSwitchTick(), data.getSlotBeforeSwitches());
 
-        // Копьё (1.21.11) пробивает несколько целей сразу и бьёт дальше меча
         if (attacker.getInventory().getItemInMainHand().getType().name().endsWith("_SPEAR")) {
             return;
         }
 
-        // 2. Проверка MultiAura (разные цели в один серверный тик). После лага так бывает и у честного игрока,
-        // поэтому считаем не больше одного раза за тик и ждём повторений.
         if (data.getLastAttackTick() == currentTick
                 && data.getLastTargetUuid() != null
                 && !data.getLastTargetUuid().equals(target.getUniqueId())) {
@@ -153,19 +142,16 @@ public final class CombatCheckListener implements Listener {
         data.setLastAttackTick(currentTick);
         data.setLastTargetUuid(target.getUniqueId());
 
-        // Дракон состоит из частей, общий хитбокс для расчётов не годится
         if (target instanceof ComplexLivingEntity || target instanceof ComplexEntityPart) {
             return;
         }
 
-        // 3. Проверка Reach. Клиент видел цель с задержкой, поэтому берём все места, где она была за это время.
         List<BoundingBox> boxes = possibleBoxes(attacker, target);
         Vector eyePos = attacker.getEyeLocation().toVector();
         double distanceToBox = Double.MAX_VALUE;
         for (BoundingBox box : boxes) {
             distanceToBox = Math.min(distanceToBox, calculateDistanceToBox(eyePos, box));
         }
-        // Удар приходит раньше пакета движения того же тика: атакующий уже на шаг ближе, чем знает сервер
         double allowedReach = getMaxReach(attacker) + 0.15 + Math.min(0.6, data.getLastDeltaXZ());
 
         if (distanceToBox > allowedReach) {
@@ -185,8 +171,6 @@ public final class CombatCheckListener implements Listener {
             data.decayBuffer(CheckType.REACH, 0.2);
         }
 
-        // 4. Проверка HitBox. Поворот мыши этого же тика придёт сразу после удара, поэтому при промахе
-        // перепроверяем взгляд ещё два тика и только потом считаем нарушением.
         if (!looksAt(attacker, boxes)) {
             if (data.getViolation(CheckType.HITBOX) >= 2.0) {
                 event.setCancelled(true);
@@ -197,13 +181,13 @@ public final class CombatCheckListener implements Listener {
         }
     }
 
+    // промазал? ждём ещё два тика, поворот мыши приходит позже удара. без этого банило за быстрые руки
     private void recheckHitbox(Player attacker, Location attackedFrom, List<BoundingBox> boxes, int triesLeft) {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!attacker.isOnline() || attacker.isDead()) {
                 return;
             }
             PlayerData data = dataManager.getData(attacker);
-            // За эти тики игрока могло телепортировать, тогда взгляд сравнивать не с чем
             boolean teleported = !attacker.getWorld().equals(attackedFrom.getWorld())
                     || attacker.getLocation().distanceSquared(attackedFrom) > 25.0;
             if (teleported || looksAt(attacker, boxes)) {
@@ -231,7 +215,6 @@ public final class CombatCheckListener implements Listener {
         Location eye = attacker.getEyeLocation();
         Vector eyePos = eye.toVector();
         Vector direction = eye.getDirection();
-        // 0.1 запас ванильного клиента, остальное на движение внутри тика
         double margin = 0.3 + Math.min(0.4, dataManager.getData(attacker).getLastDeltaXZ());
         for (BoundingBox box : boxes) {
             BoundingBox expanded = box.clone().expand(margin);
@@ -242,7 +225,7 @@ public final class CombatCheckListener implements Listener {
         return false;
     }
 
-    /** Хитбоксы, которые атакующий мог видеть у себя на экране: пинг плюс сглаживание движения клиентом. */
+    // где цель могла быть у него на экране. мобов отматываем максимум на блок, дальше корова приезжала прямо в игрока
     private List<BoundingBox> possibleBoxes(Player attacker, Entity target) {
         int delayTicks = Math.min(HISTORY_TICKS, attacker.getPing() / 50 + 5);
         List<BoundingBox> boxes = new ArrayList<>();
@@ -256,8 +239,6 @@ public final class CombatCheckListener implements Listener {
                 boxes.add(box);
             }
         } else {
-            // Для мобов историю не храним: отматываем назад по их текущей скорости, но не дальше блока.
-            // Сразу после отбрасывания скорость большая, и без предела хитбокс «доезжал» бы до самого игрока.
             Vector step = target.getVelocity().setY(0);
             double speed = step.length();
             if (speed > 0.001) {
@@ -269,9 +250,8 @@ public final class CombatCheckListener implements Listener {
         return boxes;
     }
 
+    // длина рук
     private double getMaxReach(Player player) {
-        // Атрибут уже учитывает и творческий режим
-        // В Paper 1.20.5+ / 1.21 поддерживается атрибут ENTITY_INTERACTION_RANGE
         AttributeInstance rangeAttr = player.getAttribute(Attribute.ENTITY_INTERACTION_RANGE);
         if (rangeAttr != null) {
             return rangeAttr.getValue();
@@ -299,9 +279,7 @@ public final class CombatCheckListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onVelocityReceive(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player) {
-            // Даем окну движения знать, что игрок получил легитимный Knockback
             dataManager.getData(player).setVelocityGraceTicks(25);
         }
     }
 }
-

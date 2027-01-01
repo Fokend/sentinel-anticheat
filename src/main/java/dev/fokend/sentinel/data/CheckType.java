@@ -1,5 +1,6 @@
 package dev.fokend.sentinel.data;
 
+// список грехов и сколько за каждый терпим
 public enum CheckType {
     REACH("Reach", "Превышена дистанция удара", 6.0),
     HITBOX("HitBoxes", "Удар мимо серверного хитбокса цели", 5.0),
@@ -35,4 +36,3 @@ public enum CheckType {
         return punishThreshold;
     }
 }
-

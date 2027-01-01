@@ -6,15 +6,14 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 
+// всё что мы о тебе знаем. много
 public final class PlayerData {
-
     private final UUID uuid;
     private final Map<CheckType, Double> violations = new EnumMap<>(CheckType.class);
     private final Map<CheckType, Double> buffers = new EnumMap<>(CheckType.class);
 
     private boolean alertsEnabled = true;
 
-    // Состояния для AutoAttributeSwap и Killaura
     private int lastSwitchTick = -1;
     private int switchesInCurrentTick = 0;
     private int slotBeforeSwitches = -1;
@@ -23,7 +22,6 @@ public final class PlayerData {
     private int lastMultiTick = -1;
     private UUID lastTargetUuid = null;
 
-    // Состояния для Movement (Fly / Speed / NoSlow)
     private int airTicks = 0;
     private double lastDeltaY = 0.0;
     private int velocityGraceTicks = 0;
@@ -40,7 +38,6 @@ public final class PlayerData {
     private int clientTick = 0;
     private Location lastSafeGroundLocation = null;
 
-    // Состояния для Scaffold
     private long lastBlockPlaceMillis = 0L;
     private float lastPlacePitch = 0.0f;
 
@@ -106,12 +103,10 @@ public final class PlayerData {
         }
     }
 
-    /** Слот, который был в руке до первой смены в текущем тике. */
     public int getSlotBeforeSwitches() {
         return slotBeforeSwitches;
     }
 
-    /** true только один раз за тик, чтобы пачка пакетов после лага считалась одним нарушением. */
     public boolean markMultiTick(int currentTick) {
         if (lastMultiTick == currentTick) {
             return false;
@@ -128,7 +123,6 @@ public final class PlayerData {
         this.lastDeltaXZ = lastDeltaXZ;
     }
 
-    /** Множитель скорости падает не сразу: клиент узнаёт о конце эффекта позже сервера и ещё летит по инерции. */
     public double updateSpeedFactor(double current) {
         if (current >= speedFactor || speedFactorTicks <= 0) {
             speedFactor = current;
@@ -193,9 +187,8 @@ public final class PlayerData {
         this.velocityGraceTicks = Math.max(this.velocityGraceTicks, velocityGraceTicks);
     }
 
+    // раз за тик, не чаще. движение может прийти пять раз за тик, и льгота сгорала за секунду
     public void tickGraceCounters(int currentTick) {
-        // PlayerMoveEvent may fire several times in one server tick. Grace periods
-        // are measured in ticks, so decrement each counter at most once per tick.
         if (lastGraceTick == currentTick) {
             return;
         }
@@ -235,12 +228,11 @@ public final class PlayerData {
         movesInClientTick++;
     }
 
-    /** Присылает ли клиент концы своих тиков (1.21.2 и новее). */
     public boolean sendsClientTicks() {
         return sendsClientTicks;
     }
 
-    /** Тик клиента, а для старых клиентов тик сервера. Пачка пакетов после лага не слипается в один тик. */
+    // считаем по тикам КЛИЕНТА, не сервера! по серверным кикало людей за плохой интернет
     public int actionTick(int serverTick) {
         return sendsClientTicks ? clientTick : serverTick;
     }
@@ -249,7 +241,6 @@ public final class PlayerData {
         movesInClientTick = 0;
     }
 
-    /** @return сколько движений пришло с прошлого конца тика клиента */
     public int finishClientTick() {
         int moves = sendsClientTicks ? movesInClientTick : 0;
         sendsClientTicks = true;
@@ -294,4 +285,3 @@ public final class PlayerData {
         this.lastPlacePitch = lastPlacePitch;
     }
 }
-

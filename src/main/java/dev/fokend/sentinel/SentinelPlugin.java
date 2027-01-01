@@ -14,8 +14,8 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
+// античит. если тебя кикнуло то ты или читер или мой баг
 public final class SentinelPlugin extends JavaPlugin {
-
     private PlayerDataManager dataManager;
     private BukkitTask decayTask;
 
@@ -31,12 +31,11 @@ public final class SentinelPlugin extends JavaPlugin {
         pm.registerEvents(new FakeLagCheckListener(this.dataManager, alertService), this);
         pm.registerEvents(new WorldCheckListener(this.dataManager, alertService), this);
 
-        // Регистрация Brigadier-команды /sentinel через современный Paper Lifecycle API
         this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, commands -> {
             commands.registrar().register("sentinel", "Управление античитом Sentinel", new SentinelCommand(this.dataManager));
         });
 
-        // Задача плавного снижения накопленных VL каждые 10 секунд: редкие случайные срабатывания не должны складываться в кик
+        // нарушения потихоньку сгорают. раньше копились весь вечер и кикало деда за лаг
         this.decayTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (PlayerData data : this.dataManager.getAllData()) {
                 data.decayViolations(0.7);
@@ -56,4 +55,3 @@ public final class SentinelPlugin extends JavaPlugin {
         }
     }
 }
-

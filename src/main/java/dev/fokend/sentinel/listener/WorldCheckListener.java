@@ -18,8 +18,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.Locale;
 
+// блоки. если ставишь в воздух то ты либо читер либо волшебник
 public final class WorldCheckListener implements Listener {
-
     private static final BlockFace[] ADJACENT_FACES = {
             BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST,
             BlockFace.WEST, BlockFace.UP, BlockFace.DOWN
@@ -44,8 +44,6 @@ public final class WorldCheckListener implements Listener {
         Block against = event.getBlockAgainst();
         PlayerData data = dataManager.getData(player);
 
-        // 1. Проверка AirPlace
-        // Исключение для кувшинки и лягушачьей икры, которые ставятся на воду
         if (against.getType().isAir() || (!hasAdjacentSupport(placed) && placed.getType() != Material.LILY_PAD)) {
             event.setCancelled(true);
             alertService.flag(
@@ -58,8 +56,6 @@ public final class WorldCheckListener implements Listener {
             return;
         }
 
-        // 2. Проверка дистанции установки блока (Block Reach / Nuker)
-        // Дальность берём из атрибута: её могут менять предметы и плагины. 0.9 от центра блока до угла, остальное на лаг
         AttributeInstance range = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
         double maxDist = (range != null ? range.getValue() : 4.5) + 0.9 + 0.5;
         double dist = player.getEyeLocation().distance(placed.getLocation().add(0.5, 0.5, 0.5));
@@ -75,7 +71,6 @@ public final class WorldCheckListener implements Listener {
             return;
         }
 
-        // 3. Проверка Scaffold (игрок ставит блок ровно под ноги, но смотрит прямо вперед или вверх)
         boolean placedDirectlyUnderFeet = placed.getX() == player.getLocation().getBlockX()
                 && placed.getZ() == player.getLocation().getBlockZ()
                 && placed.getY() == player.getLocation().getBlockY() - 1;
@@ -104,6 +99,7 @@ public final class WorldCheckListener implements Listener {
         data.setLastPlacePitch(currentPitch);
     }
 
+    // есть за что держаться блоку? нет? а как тогда
     private boolean hasAdjacentSupport(Block block) {
         for (BlockFace face : ADJACENT_FACES) {
             Material neighborType = block.getRelative(face).getType();
@@ -116,8 +112,6 @@ public final class WorldCheckListener implements Listener {
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        // Очистка данных по UUID для предотвращения утечек памяти
         dataManager.removeData(event.getPlayer().getUniqueId());
     }
 }
-
